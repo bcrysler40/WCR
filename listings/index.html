@@ -294,15 +294,26 @@ function bindForm(){$('leadForm').addEventListener('submit',async e=>{
   };
   if(payload.Email)payload._replyto=payload.Email;
   const b=$('sendBtn');b.disabled=true;b.textContent='Sending…';
+  const slow=setTimeout(()=>{if(b.disabled)b.textContent='Still sending… one moment';},4000);
   try{
-    const r=await fetch('https://formsubmit.co/ajax/'+CFG.leadEmail,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+   try{
+    // main route: the lead server on builderratespecial.com (emails bc@southernhl.co, CC Rich, via Resend)
+    const r=await fetch('https://builderratespecial.com/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(10000),
+      body:JSON.stringify({first_name:f.first_name.value.trim(),last_name:f.last_name.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),_honey:f._honey.value,pageUri:location.href,payload})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error('lead server '+r.status);
+   }catch(se){
+    console.warn('Lead server:',se.message);
+    // backup: FormSubmit straight from the browser
+    const r=await fetch('https://formsubmit.co/ajax/'+CFG.leadEmail,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},signal:AbortSignal.timeout(12000),body:JSON.stringify(payload)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'send failed');
+   }
     try{if(window.fbq)fbq('track','Lead');}catch(_){}
     $('leadBody').innerHTML=`<div class="ok"><div style="font-size:40px">✅</div><h3>Thanks, ${payload.Name.split(' ')[0]}!</h3><p>We received your info${h?' about <b>'+label(h)+'</b>':''}. Someone from our team will reach out shortly.</p><p style="color:#5d6b7a;font-size:14px">Questions now? Call <a href="tel:${CFG.phone.replace(/\D/g,'')}">${CFG.phone}</a></p><button class="btn btn-navy" onclick="closeModal('leadModal')">Back to the map</button></div>`;
   }catch(x){
     err.innerHTML=`Sorry, that didn't go through. Please try again or call <b>${CFG.phone}</b>.`;err.style.display='block';
-    b.disabled=false;b.textContent='Send my info';
+    clearTimeout(slow);b.disabled=false;b.textContent='Send my info';
   }
 });}
 bindForm();
