@@ -118,7 +118,7 @@ form textarea{min-height:70px;resize:vertical}
     </div>
     <div class="count" id="count"></div>
     <div class="list" id="list"></div>
-    <div class="foot">Listings provided by WorldCorp Realty. Financing information provided by Southern Home Loans, a division of Luminate Bank, NMLS# 162096, Equal Housing Opportunity.<br>*Builder Rate Special: 4.99% interest rate / 5.838% APR, 30-year fixed, on eligible new-construction homes from participating builders. Subject to credit approval, program guidelines and availability; not all buyers or homes qualify. Rates and terms subject to change without notice.<br>Information deemed reliable but not guaranteed; prices and status can change. Estimated payments are for illustration only and are not a loan offer.</div>
+    <div class="foot">Listings provided by WorldCorp Realty. Financing information provided by Southern Home Loans, a division of Luminate Bank, NMLS# 162096, Equal Housing Opportunity.<br>This site uses cookies and the Meta Pixel to measure our ads and show you relevant ads. Contact information you enter in the form is not shared with Meta. <a href="https://southernhl.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.<br>*Builder Rate Special: 4.99% interest rate / 5.838% APR, 30-year fixed, on eligible new-construction homes from participating builders. Subject to credit approval, program guidelines and availability; not all buyers or homes qualify. Rates and terms subject to change without notice.<br>Information deemed reliable but not guaranteed; prices and status can change. Estimated payments are for illustration only and are not a loan offer.</div>
   </aside>
   <div id="map"></div>
 </div>
@@ -298,6 +298,7 @@ function bindForm(){$('leadForm').addEventListener('submit',async e=>{
     const r=await fetch('https://formsubmit.co/ajax/'+CFG.leadEmail,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'send failed');
+    try{if(window.fbq)fbq('track','Lead');}catch(_){}
     $('leadBody').innerHTML=`<div class="ok"><div style="font-size:40px">✅</div><h3>Thanks, ${payload.Name.split(' ')[0]}!</h3><p>We received your info${h?' about <b>'+label(h)+'</b>':''}. Someone from our team will reach out shortly.</p><p style="color:#5d6b7a;font-size:14px">Questions now? Call <a href="tel:${CFG.phone.replace(/\D/g,'')}">${CFG.phone}</a></p><button class="btn btn-navy" onclick="closeModal('leadModal')">Back to the map</button></div>`;
   }catch(x){
     err.innerHTML=`Sorry, that didn't go through. Please try again or call <b>${CFG.phone}</b>.`;err.style.display='block';
@@ -312,5 +313,17 @@ if(HOMES.length){map.fitBounds(L.latLngBounds(HOMES.filter(h=>h.zip!=='34786').m
 const deep=new URLSearchParams(location.search).get('home');
 if(deep&&HOMES.some(h=>h.slug===deep)){focusHome(deep);openLead(deep)}
 </script>
+<script>
+/* Meta Pixel, loaded after the first interaction so the map stays fast */
+(function(){
+  var done=false;
+  function go(){if(done)return;done=true;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init','1267196966680196');fbq('track','PageView');}
+  ['scroll','mousemove','touchstart','keydown','click'].forEach(function(e){addEventListener(e,go,{passive:true,once:true})});
+  setTimeout(go,3500);
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1267196966680196&ev=PageView&noscript=1"></noscript>
 </body>
 </html>
