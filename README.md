@@ -3,7 +3,7 @@
 Static interactive map of active listings with per-property QR lead capture.
 
 - `index.html` – the map (also served at `/listings/`)
-- Leads are emailed to bc@southernhl.co via FormSubmit.
+- Leads are emailed to bc@southernhl.co, CC Krystal@wwaflorida.com (Resend via builderratespecial.com/api/lead; FormSubmit as backup).
 - Deep link to a property: `/?home=<slug>` (QR codes use `&src=qr`).
 
 No build step: Vercel serves the files as-is.
